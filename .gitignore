@@ -26,3 +26,7 @@ notes/
 
 # Local experimental workspace (independent Cargo workspace & git repo)
 caulker/
+
+# Output folder mounted by compose.yaml
+/work/*
+!/work/.gitkeep

@@ -42,6 +42,15 @@ docker run --rm -p 8080:8080 -e SCULTA_WORKERS=4 sculta-server:0.5.1
 
 Because the container requires zero GPU and ~15 MB RAM, it deploys directly to **AWS ECS/Fargate/App Runner**, **Cloudflare Containers**, **Google Cloud Run**, **Azure Container Apps**, **Fly.io**, **Railway**, and **Render**.
 
+### Run everything locally with Docker Compose
+
+[`compose.yaml`](../../compose.yaml) runs the CLI, MCP server and HTTP server in containers. The HTTP server is published on `127.0.0.1` only. The CLI and MCP containers have no network access.
+
+```bash
+docker compose up -d server              # http://127.0.0.1:18080
+echo 'part = box(4, 2, 0.4)' | docker compose run --rm -T cli eval --strict --out part.glb   # writes ./work/part.glb
+```
+
 ## Option C: Static Linux binaries & offline sandboxes (AWS Lambda, ChatGPT VM)
 
 GitHub Releases (`.github/workflows/server-release.yml`) publish static `+crt-static` Linux `musl` binaries for both **`x86_64`** and **`aarch64`** (AWS Lambda Graviton):

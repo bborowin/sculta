@@ -1,0 +1,54 @@
+# Containerized Sculta. No Node, npm or host Rust toolchain is needed.
+#
+#   docker compose build                    # build the image
+#   docker compose run --rm -T cli eval --strict --out part.glb < part.sculta
+#   docker compose run --rm -T mcp          # stdio MCP server
+#   docker compose up -d server             # HTTP API on http://127.0.0.1:18080
+#
+# Settings (environment or .env):
+#   SCULTA_WORKDIR   host folder mounted at /work for cli and mcp (default ./work, must exist)
+#   SCULTA_UID/GID   owner of files written to that folder (default 1000:1000)
+#   SCULTA_PORT      loopback port of the HTTP server (default 18080)
+#   SCULTA_WORKERS   HTTP worker threads (default 4)
+
+x-hardening: &hardening
+  user: "${SCULTA_UID:-1000}:${SCULTA_GID:-1000}"
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 128
+  mem_limit: 2g
+
+x-engine: &engine
+  image: sculta:local
+  build: .
+
+x-workdir: &workdir
+  network_mode: none
+  working_dir: /work
+  volumes:
+    - type: bind
+      source: ${SCULTA_WORKDIR:-./work}
+      target: /work
+      bind:
+        create_host_path: false
+
+services:
+  server:
+    <<: [*hardening, *engine]
+    environment:
+      SCULTA_WORKERS: "${SCULTA_WORKERS:-4}"
+    ports:
+      - "127.0.0.1:${SCULTA_PORT:-18080}:8080"
+
+  cli:
+    <<: [*hardening, *engine, *workdir]
+    profiles: [tools]
+    entrypoint: ["/sculta"]
+
+  mcp:
+    <<: [*hardening, *engine, *workdir]
+    profiles: [tools]
+    entrypoint: ["/sculta-mcp", "--root", "/work"]
+    stdin_open: true
