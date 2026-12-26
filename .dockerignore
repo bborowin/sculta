@@ -1,0 +1,6 @@
+# The build needs only the Rust workspace and the grammar embedded in sculta-lang.
+*
+!Cargo.toml
+!Cargo.lock
+!crates
+!grammar
